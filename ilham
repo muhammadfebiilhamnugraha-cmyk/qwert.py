@@ -1,0 +1,335 @@
+import streamlit as st
+
+st.set_page_config(
+    page_title="Kalkulator Kimia Analisis",
+    page_icon="⚗️",
+    layout="centered"
+)
+
+st.title("🧪 Selamat datang di Kalkulator Kimia Analisis")
+st.write("### Silahkan pilih menu di bawah ini")
+
+menu = st.selectbox(
+    "Pilih jenis perhitungan:",
+    (
+        "Faktor Pengenceran",
+        "Normalitas",
+        "Molaritas",
+        "Mg/L",
+        "% b/v",
+        "% b/b",
+        "% v/v"
+    )
+)
+
+st.markdown("---")
+
+# =========================
+# MENU FAKTOR PENGENCERAN
+# =========================
+if menu == "Faktor Pengenceran":
+
+    st.subheader("⚗️ Faktor Pengenceran")
+
+    sub_menu = st.radio(
+        "Pilih perhitungan:",
+        (
+            "Faktor pengenceran",
+            "Volume yang harus diambil"
+        )
+    )
+
+    st.markdown("---")
+
+    # 1. Faktor Pengenceran
+    if sub_menu == "Faktor pengenceran":
+        st.write("### Faktor pengenceran")
+
+        volume_labu = st.number_input(
+            "Masukkan volume labu takar yang ingin digunakan (mL)",
+            min_value=0.0,
+            format="%.3f"
+        )
+
+        volume_pipet = st.number_input(
+            "Masukkan volume yang dipipet (mL)",
+            min_value=0.0,
+            format="%.3f"
+        )
+
+        if st.button("Hitung Faktor Pengenceran"):
+            if volume_pipet == 0:
+                st.error("Volume yang dipipet tidak boleh 0.")
+            else:
+                faktor_pengenceran = volume_labu / volume_pipet
+                st.success(f"✅ Faktor pengenceran = **{faktor_pengenceran:.3f}**")
+
+    # 2. Volume yang Harus Diambil
+    elif sub_menu == "Volume yang harus diambil":
+        st.write("### Volume yang harus diambil")
+
+        konsentrasi_awal = st.number_input(
+            "Masukkan konsentrasi larutan yang ingin diambil",
+            min_value=0.0,
+            format="%.3f"
+        )
+
+        konsentrasi_akhir = st.number_input(
+            "Masukkan konsentrasi larutan yang ingin dibuat",
+            min_value=0.0,
+            format="%.3f"
+        )
+
+        volume_akhir = st.number_input(
+            "Masukkan volume larutan yang ingin dibuat (mL)",
+            min_value=0.0,
+            format="%.3f"
+        )
+
+        if st.button("Hitung Volume yang Harus Diambil"):
+            if konsentrasi_awal == 0:
+                st.error("Konsentrasi larutan yang ingin diambil tidak boleh 0.")
+            else:
+                volume_diambil = (volume_akhir * konsentrasi_akhir) / konsentrasi_awal
+                st.success(
+                    f"✅ Volume larutan yang harus diambil = **{volume_diambil:.3f} mL**"
+                )
+
+# =========================
+# DATABASE Ar / Mr SENYAWA
+# =========================
+mr_database = {
+    "NaCl": 58.44,
+    "HCl": 36.46,
+    "H2SO4": 98.08,
+    "NaOH": 40.00,
+    "KOH": 56.11,
+    "CH3COOH": 60.05,
+    "NH3": 17.03,
+    "KMnO4": 158.04,
+    "AgNO3": 169.87,
+    "CaCO3": 100.09
+}
+
+# =========================
+# MENU MOLARITAS
+# =========================
+if menu == "Molaritas":
+
+    st.subheader("⚗️ Perhitungan Molaritas")
+
+    metode = st.radio(
+        "Pilih metode perhitungan:",
+        (
+            "Menggunakan massa zat",
+            "Menggunakan Mr dari database"
+        )
+    )
+
+    st.markdown("---")
+
+    volume_larutan = st.number_input(
+        "Masukkan volume larutan (L)",
+        min_value=0.0,
+        format="%.3f"
+    )
+
+    if metode == "Menggunakan massa zat":
+        massa = st.number_input(
+            "Masukkan massa zat (gram)",
+            min_value=0.0,
+            format="%.4f"
+        )
+
+        mr = st.number_input(
+            "Masukkan Mr zat",
+            min_value=0.0,
+            format="%.3f"
+        )
+
+        if st.button("Hitung Molaritas"):
+            if volume_larutan == 0 or mr == 0:
+                st.error("Volume dan Mr tidak boleh 0.")
+            else:
+                molaritas = massa / (mr * volume_larutan)
+                st.success(f"✅ Molaritas = **{molaritas:.4f} M**")
+
+    elif metode == "Menggunakan Mr dari database":
+        senyawa = st.selectbox(
+            "Pilih senyawa:",
+            list(mr_database.keys())
+        )
+
+        massa = st.number_input(
+            "Masukkan massa zat (gram)",
+            min_value=0.0,
+            format="%.4f"
+        )
+
+        mr = mr_database[senyawa]
+        st.info(f"Mr {senyawa} = {mr}")
+
+        if st.button("Hitung Molaritas"):
+            if volume_larutan == 0:
+                st.error("Volume larutan tidak boleh 0.")
+            else:
+                molaritas = massa / (mr * volume_larutan)
+                st.success(f"✅ Molaritas = **{molaritas:.4f} M**")
+
+# =========================
+# MENU NORMALITAS
+# =========================
+if menu == "Normalitas":
+
+    st.subheader("⚗️ Perhitungan Normalitas")
+
+    metode = st.radio(
+        "Pilih metode perhitungan:",
+        (
+            "Menggunakan massa zat",
+            "Menggunakan Mr dari database"
+        )
+    )
+
+    st.markdown("---")
+
+    volume_larutan = st.number_input(
+        "Masukkan volume larutan (L)",
+        min_value=0.0,
+        format="%.3f"
+    )
+
+    faktor_ekivalen = st.number_input(
+        "Masukkan faktor ekivalen (n)",
+        min_value=0.0,
+        format="%.2f",
+        help="Contoh: HCl = 1, H2SO4 = 2, NaOH = 1"
+    )
+
+    if metode == "Menggunakan massa zat":
+        massa = st.number_input(
+            "Masukkan massa zat (gram)",
+            min_value=0.0,
+            format="%.4f"
+        )
+
+        mr = st.number_input(
+            "Masukkan Mr zat",
+            min_value=0.0,
+            format="%.3f"
+        )
+
+        if st.button("Hitung Normalitas"):
+            if volume_larutan == 0 or mr == 0 or faktor_ekivalen == 0:
+                st.error("Volume, Mr, dan faktor ekivalen tidak boleh 0.")
+            else:
+                normalitas = (massa * faktor_ekivalen) / (mr * volume_larutan)
+                st.success(f"✅ Normalitas = **{normalitas:.4f} N**")
+
+    elif metode == "Menggunakan Mr dari database":
+        senyawa = st.selectbox(
+            "Pilih senyawa:",
+            list(mr_database.keys())
+        )
+
+        massa = st.number_input(
+            "Masukkan massa zat (gram)",
+            min_value=0.0,
+            format="%.4f"
+        )
+
+        mr = mr_database[senyawa]
+        st.info(f"Mr {senyawa} = {mr}")
+
+        if st.button("Hitung Normalitas"):
+            if volume_larutan == 0 or faktor_ekivalen == 0:
+                st.error("Volume dan faktor ekivalen tidak boleh 0.")
+            else:
+                normalitas = (massa * faktor_ekivalen) / (mr * volume_larutan)
+                st.success(f"✅ Normalitas = **{normalitas:.4f} N**")
+
+# =========================
+# MENU mg/L
+# =========================
+if menu == "Mg/L":
+
+    st.subheader("⚗️ Perhitungan Konsentrasi mg/L")
+
+    sub_menu = st.radio(
+        "Pilih jenis perhitungan:",
+        (
+            "Cari konsentrasi (mg/L)",
+            "Cari massa (mg)",
+            "Cari volume (L)"
+        )
+    )
+
+    st.markdown("---")
+
+    # 1. Cari konsentrasi mg/L
+    if sub_menu == "Cari konsentrasi (mg/L)":
+        st.write("### Menghitung konsentrasi (mg/L)")
+
+        massa = st.number_input(
+            "Masukkan massa zat (mg)",
+            min_value=0.0,
+            format="%.4f"
+        )
+
+        volume = st.number_input(
+            "Masukkan volume larutan (L)",
+            min_value=0.0,
+            format="%.4f"
+        )
+
+        if st.button("Hitung Konsentrasi"):
+            if volume == 0:
+                st.error("Volume tidak boleh 0.")
+            else:
+                konsentrasi = massa / volume
+                st.success(f"✅ Konsentrasi = **{konsentrasi:.4f} mg/L**")
+
+    # 2. Cari massa
+    elif sub_menu == "Cari massa (mg)":
+        st.write("### Menghitung massa zat (mg)")
+
+        konsentrasi = st.number_input(
+            "Masukkan konsentrasi (mg/L)",
+            min_value=0.0,
+            format="%.4f"
+        )
+
+        volume = st.number_input(
+            "Masukkan volume larutan (L)",
+            min_value=0.0,
+            format="%.4f"
+        )
+
+        if st.button("Hitung Massa"):
+            massa = konsentrasi * volume
+            st.success(f"✅ Massa zat = **{massa:.4f} mg**")
+
+    # 3. Cari volume
+    elif sub_menu == "Cari volume (L)":
+        st.write("### Menghitung volume larutan (L)")
+
+        konsentrasi = st.number_input(
+            "Masukkan konsentrasi (mg/L)",
+            min_value=0.0,
+            format="%.4f"
+        )
+
+        massa = st.number_input(
+            "Masukkan massa zat (mg)",
+            min_value=0.0,
+            format="%.4f"
+        )
+
+        if st.button("Hitung Volume"):
+            if konsentrasi == 0:
+                st.error("Konsentrasi tidak boleh 0.")
+            else:
+                volume = massa / konsentrasi
+                st.success(f"✅ Volume larutan = **{volume:.4f} L**")
+
+
